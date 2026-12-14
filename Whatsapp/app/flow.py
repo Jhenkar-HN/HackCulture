@@ -5,16 +5,18 @@ from datetime import date
 from decimal import Decimal, InvalidOperation
 from urllib.parse import quote
 
+from .jobs import log_event, recheck, transition
 from .whatsapp import buttons, text
 
-
-def log_event(db, case, actor, action):
-    db.execute("INSERT INTO events(followup_id,actor,action) VALUES (?,?,?)", (case, actor, action))
-
-
-def transition(db, case, state, actor="owner"):
-    db.execute("UPDATE followups SET state=? WHERE id=?", (state, case))
-    log_event(db, case, actor, state)
+REPORT_WORDS = ("report", "ವರದಿ", "रिपोर्ट")
+ACTIONS = {"ims_check": "found missing, asked about IMS", "drafted": "message drafted",
+           "approved": "owner approved", "sent": "owner sent it", "resolved": "resolved",
+           "escalated": "escalated to owner and CA", "waiting": "waiting for quarterly filing",
+           "ims_review": "to be reviewed in IMS", "ca_review": "flagged for the CA",
+           "skip": "owner skipped", "later": "not sent yet"}
+HELP = ("Send a photo of a purchase bill.\nSend your GSTR-2B JSON file to load a month.\n"
+        "Type report YYYY-MM (or ವರದಿ) for the money meter.\nType activity to see what was done.\n"
+        "Type remind on for GST due date reminders.")
 
 
 def choices(case, body, labels):
@@ -27,7 +29,10 @@ def invoice_photo(db, owner, image, team):
     if not row:
         if not hasattr(team, "extract_invoice"):
             return text("Invoice reading is not connected yet. Please try again after setup.")
-        fields = team.extract_invoice(image)
+        try:
+            fields = team.extract_invoice(image)
+        except RuntimeError:
+            return text("I cannot read bills right now. Please send this photo again in a few minutes.")
         try:
             if not fields or not fields["invoice_no"] or not fields["supplier_gstin"]:
                 raise ValueError()
@@ -44,19 +49,26 @@ def invoice_photo(db, owner, image, team):
         values = [str(fields.get(k) or "") if k == "supplier_name" else str(fields[k]) for k in columns]
         row = db.execute(f"""INSERT INTO invoices(business_phone,image_hash,status,{','.join(columns)})
                     VALUES (?,?,'pending_confirm',?,?,?,?,?,?,?,?,?) RETURNING *""", (owner, digest, *values)).fetchone()
+        notes = list(fields.get("warnings") or [])
+        if fields.get("low_confidence"):
+            notes.append("Not sure about: " + ", ".join(k.replace("_", " ") for k in fields["low_confidence"]) + ".")
+    else:
+        notes = []
     if row["status"] == "confirmed":
         return text("This photo is already in your register.")
-    return choices(row["id"], f"Please check bill {row['invoice_no']} dated {row['invoice_date']}\n"
+    check = "".join(f"⚠ {note}\n" for note in notes)[:400]
+    return choices(row["id"], check + f"Please check bill {row['invoice_no']} dated {row['invoice_date']}\n"
                    f"Supplier {row['supplier_gstin']}\nTaxable ₹{row['taxable_value']}, CGST ₹{row['cgst']}, "
                    f"SGST ₹{row['sgst']}, IGST ₹{row['igst']}, total ₹{row['total']}. Save these details?",
-                   [("save", "Yes, save"), ("retake", "No, retake")])
+                   [("save", "Yes, save · ಹೌದು"), ("retake", "No, retake · ಇಲ್ಲ")])
 
 
 def prompt(db, owner, case):
     state, number, case_id = case["state"], case["invoice_no"], case["id"]
     if state == "ims_check":
-        return choices(case_id, f"Bill {number} is missing from GSTR-2B. Can you or your CA see it in IMS?",
-                       [("ims_yes", "Yes"), ("ims_no", "No"), ("unsure", "Not sure")])
+        history = supplier_history(db, owner, case["supplier_gstin"])
+        return choices(case_id, f"Bill {number} is missing from GSTR-2B.{history} Can you or your CA see it in IMS?",
+                       [("ims_yes", "Yes · ಹೌದು"), ("ims_no", "No · ಇಲ್ಲ"), ("unsure", "Not sure")])
     if state == "drafted":
         return choices(case_id, f"Proposed supplier message:\n{case['message']}",
                        [("approve", "Approve"), ("skip", "Skip")])
@@ -70,6 +82,32 @@ def prompt(db, owner, case):
         return choices(case_id, f"Open the link and press Send from your WhatsApp.\n{link}\nDid you send it?",
                        [("sent", "Yes, sent"), ("later", "Not yet")])
     return text(f"Bill {number}: {state.replace('_', ' ')}.")
+
+
+def supplier_history(db, owner, gstin):
+    """'Late 2 of 3' style count over the months reconciled so far."""
+    late, months = db.execute("""SELECT COUNT(DISTINCT CASE WHEN r.status='missing_in_2b' THEN r.period END),
+        COUNT(DISTINCT r.period) FROM recon_results r JOIN invoices i ON i.id=r.invoice_id
+        WHERE r.business_phone=? AND i.supplier_gstin=?""", (owner, gstin)).fetchone()
+    return f" This supplier was missing in {late} of {months} months checked." if months > 1 and late else ""
+
+
+def detail(row):
+    """One line telling the owner why a bill needs checking."""
+    number = row.get("number")
+    if not number:
+        return None
+    status = row["status"]
+    if status == "value_mismatch" and not row.get("statement_tax"):
+        return f"Bill {number}: a newer GSTR-2B shows a different tax amount. Please check it with your CA."
+    if status == "value_mismatch":
+        return f"Bill {number}: tax is ₹{Decimal(row['book_tax']):.2f} on your bill but ₹{Decimal(row['statement_tax']):.2f} in GSTR-2B."
+    if status == "not_in_books":
+        return (f"Bill {number} ({row['gstin']}) is in GSTR-2B with ₹{Decimal(str(row['itc_amount'])):.2f} tax, "
+                "but you have not sent it. Please send its photo.")
+    if status == "duplicate":
+        return f"Bill {number} was entered more than once. Claim it only once."
+    return None
 
 
 def button_reply(db, owner, key):
@@ -120,6 +158,12 @@ def report(db, owner, period, team):
         return
     # The adapter reads confirmed invoices and this owner's imported statements.
     results = team.reconcile(db, owner, period)
+    loaded = db.execute("SELECT 1 FROM statement_periods WHERE business_phone=? AND period=?",
+                        (owner, period)).fetchone()
+    if not results and not loaded and hasattr(team, "load_gstr2b"):
+        yield text(f"GSTR-2B for {period} is not loaded yet. Download the JSON from the GST portal "
+                   "(or ask your CA) and send the file here.")
+        return
     if not results:
         yield text(f"No reconciliation results for {period}. Check the statement and confirmed bills.")
         return
@@ -168,6 +212,9 @@ def report(db, owner, period, team):
     yield text(f"{period} • Safe (matched): ₹{totals['matched']:.2f}\nAt risk: ₹{totals['missing_in_2b']:.2f}"
                f"\nNeeds checking: ₹{totals['checking']:.2f}\n" +
                ", ".join(f"{status.replace('_',' ')}: {n}" for status,n in counts.items()))
+    details = [line for line in map(detail, summary_rows) if line]
+    if details:
+        yield text("\n".join(details[:10]))
     for case in cases:
         yield prompt(db, owner, case)
     if hasattr(team, "summary_text"):
@@ -183,17 +230,41 @@ def report(db, owner, period, team):
         yield text(words)
 
 
+def statement_file(db, owner, content, team):
+    try:
+        period, count = team.load_gstr2b(db, owner, content)
+    except (ValueError, UnicodeDecodeError):
+        yield text("I could not read that file. Please send the GSTR-2B JSON file from the GST portal.")
+        return
+    yield text(f"Loaded GSTR-2B for {period} with {count} invoices. Type report {period}.")
+    for update in recheck(db, owner):
+        yield text(update)
+
+
 def route(db, owner, message, api, team, today):
     kind = message["type"]
     if kind == "image":
         yield invoice_photo(db, owner, api.download(message["image"]["id"]), team)
+    elif kind == "document":
+        document = message["document"]
+        mime = document.get("mime_type", "")
+        if document.get("filename", "").lower().endswith(".json") or mime == "application/json":
+            if not hasattr(team, "load_gstr2b"):
+                yield text("GSTR-2B loading is not connected yet.")
+            else:
+                yield from statement_file(db, owner, api.download(document["id"]), team)
+        elif mime == "application/pdf" or mime.startswith("image/"):
+            yield invoice_photo(db, owner, api.download(document["id"]), team)
+        else:
+            yield text("Please send a bill (photo or PDF) or your GSTR-2B JSON file.")
     elif kind == "interactive":
         yield button_reply(db, owner, message["interactive"].get("button_reply", {}).get("id", ""))
     elif kind == "text":
         command = message["text"]["body"].strip()
         contact = re.fullmatch(r"supplier\s+([a-z0-9]{15})\s+\+?([1-9]\d{7,14})\s+(monthly|quarterly|unknown)",
                                command, re.I)
-        period = re.fullmatch(r"report(?:\s+(\d{4}-(?:0[1-9]|1[0-2])))?", command, re.I)
+        period = re.fullmatch(rf"(?:{'|'.join(REPORT_WORDS)})(?:\s+(\d{{4}}-(?:0[1-9]|1[0-2])))?", command, re.I)
+        remind = re.fullmatch(r"remind\s+(on|off)", command, re.I)
         if period:
             yield from report(db, owner, period[1] or today.strftime("%Y-%m"), team)
         elif contact:
@@ -206,12 +277,20 @@ def route(db, owner, message, api, team, today):
                                      AND state IN ('ims_check','drafted','approved')""", (owner, gstin)).fetchall():
                     transition(db, row[0], "waiting")
             yield text("Supplier updated. Send report to continue.")
+        elif remind:
+            if remind[1].lower() == "on":
+                db.execute("INSERT OR IGNORE INTO reminder_optins VALUES (?)", (owner,))
+                yield text("Due date reminders are on. Send remind off to stop them.")
+            else:
+                db.execute("DELETE FROM reminder_optins WHERE business_phone=?", (owner,))
+                yield text("Due date reminders are off.")
         elif command.lower() == "activity":
             events = db.execute("""SELECT i.invoice_no,e.action FROM events e JOIN followups f ON f.id=e.followup_id
                                 JOIN invoices i ON i.id=f.invoice_id WHERE f.business_phone=?
                                 ORDER BY e.id DESC LIMIT 12""", (owner,)).fetchall()
-            yield text("\n".join(f"{r[0]} • {r[1]}" for r in reversed(events)) or "No follow-up activity yet.")
+            lines = [f"{r[0]} • {ACTIONS.get(r[1], r[1].replace('_', ' '))}" for r in reversed(events)]
+            yield text("\n".join(lines) or "No follow-up activity yet.")
         else:
-            yield text("Send a bill photo, report YYYY-MM for a month, or activity for recent follow-ups.")
+            yield text(HELP)
     else:
         yield text("Please send an invoice photo or type report.")

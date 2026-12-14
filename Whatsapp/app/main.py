@@ -14,7 +14,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import PlainTextResponse
 
 from .db import database, transaction
-from .flow import route
+from .flow import REPORT_WORDS, route
 from .jobs import recheck, reminders
 from .whatsapp import WhatsApp, text
 
@@ -41,7 +41,7 @@ def work(engine, api, team, now):
                 for row in db.execute("SELECT body FROM owner_updates WHERE business_phone=? ORDER BY id", (owner,)):
                     enqueue(db, item["id"], owner, text(row[0]))
                 db.execute("DELETE FROM owner_updates WHERE business_phone=?", (owner,))
-                if message["type"] == "text" and message["text"]["body"].strip().lower().startswith("report"):
+                if message["type"] == "text" and message["text"]["body"].strip().lower().startswith(REPORT_WORDS):
                     for update in recheck(db, owner):
                         enqueue(db, item["id"], owner, text(update))
                 for reply in route(db, owner, message, api, team, today):
@@ -89,7 +89,7 @@ def create_app(engine=None, api=None, team=None, run_worker=True):
                 raise RuntimeError(f"Set {name} before starting the webhook")
         engine = engine or database(os.getenv("DATABASE_PATH", "data/gst-saathi.sqlite3"))
         api = api or WhatsApp()
-        team = team or importlib.import_module(os.getenv("TEAM_MODULE") or "app.team")
+        team = team or importlib.import_module(os.getenv("TEAM_MODULE") or "app.integration")
         stop = asyncio.Event()
 
         async def worker():

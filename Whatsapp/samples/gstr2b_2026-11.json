@@ -1,0 +1,25 @@
+{
+ "data": {
+  "gstin": "29AAAPS0001A1ZK",
+  "rtnprd": "112026",
+  "docdata": {
+   "b2b": [
+    {
+     "ctin": "29AAAFG2222L1ZJ",
+     "inv": [
+      {
+       "inum": "INV-7",
+       "typ": "R",
+       "dt": "06-10-2026",
+       "val": 17700.0,
+       "txval": 15000,
+       "cgst": 1350.0,
+       "sgst": 1350.0,
+       "igst": 0
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

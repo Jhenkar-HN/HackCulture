@@ -15,7 +15,7 @@ def database(path):
         connection.execute("PRAGMA foreign_keys=ON")
 
     with transaction(engine) as conn:
-        conn.executescript(Path(__file__).with_name("schema.sql").read_text())
+        conn.executescript(Path(__file__).with_name("schema.sql").read_text(encoding="utf-8"))
     return engine
 
 

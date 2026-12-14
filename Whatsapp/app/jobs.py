@@ -1,9 +1,16 @@
 import os
 from decimal import Decimal
 
-from .flow import log_event, transition
 from .team import match_key
-from .whatsapp import text
+
+
+def log_event(db, case, actor, action):
+    db.execute("INSERT INTO events(followup_id,actor,action) VALUES (?,?,?)", (case, actor, action))
+
+
+def transition(db, case, state, actor="owner"):
+    db.execute("UPDATE followups SET state=? WHERE id=?", (state, case))
+    log_event(db, case, actor, state)
 
 
 def recheck(db, owner):
@@ -43,7 +50,7 @@ def recheck(db, owner):
 def reminders(db, team, today, enqueue):
     if not hasattr(team, "due_reminders") or not os.getenv("REMINDER_TEMPLATE"):
         return
-    for item in team.due_reminders(today):
+    for item in team.due_reminders(today, db):
         owner = item["business_phone"]
         key = f"reminder:{today}:{owner}:{item['key']}"
         if not item.get("opted_in"):

@@ -1,0 +1,72 @@
+# GST Saathi
+
+A WhatsApp agent that helps micro businesses find and recover lost input tax credit (ITC).
+Tech4Bharat (GAVS 2026) · Theme 3, Problem Statement 3.1 · Team Notorious
+
+![Money meter](docs/screenshots/2-money-meter.jpg)
+
+The owner sends a photo of a purchase bill and confirms it with one tap. When the month's GSTR-2B
+JSON arrives, GST Saathi shows how much credit is safe, at risk, or needs checking, reads it out in
+Kannada, and works on each missing bill until it is resolved or escalated.
+
+## How the agent works
+
+| Step | What happens |
+| --- | --- |
+| Read | A Gemini model reads the bill. Code checks the GSTIN check digit and the tax arithmetic. |
+| Confirm | Nothing enters the register until the owner taps Yes. |
+| Reconcile | Five statuses: matched, missing in 2B, value mismatch, duplicate, not in books. |
+| Check IMS | Before blaming a supplier, asks whether the bill is waiting in IMS. Quarterly filers wait. |
+| Follow up | Drafts a message. The owner approves it and sends it from their own WhatsApp (wa.me link). |
+| Re-check | Every newer GSTR-2B is searched. The bill is resolved, flagged, or escalated after two misses. |
+| Explain | Money meter in text and as a Kannada voice note. `activity` lists what was done. |
+
+The model only reads bills. Money totals and state changes are fixed rules, so they can be tested.
+
+## Try it without WhatsApp or API keys
+
+```powershell
+cd Whatsapp
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements.txt
+.\.venv\Scripts\python demo.py
+```
+
+Open http://127.0.0.1:8010, then: send **Bill 01 to 07** and tap Yes on each, send **2B 2026-10**,
+type `report 2026-10`, work through a missing bill, send **2B 2026-11**, and type `report 2026-10` again.
+
+Without `GEMINI_API_KEY` the simulator runs in **sample mode**: it recognises only the bundled bills.
+With a key in `Whatsapp/.env`, it reads any bill you attach. The voice note needs internet access.
+
+## Checks
+
+```powershell
+.\.venv\Scripts\python -m unittest discover -s tests
+.\.venv\Scripts\python evaluate.py recon
+```
+
+`recon` reports 6 of 6 planted errors caught with no false alarms. This is **constructed data**.
+To measure bill reading on real photos: `python evaluate.py reading <folder>`.
+
+## Status
+
+Built and tested offline: confirmation flow, GSTR-2B upload, reconciliation, follow-ups, re-checks,
+reminders, Kannada summary, webhook security and retries.
+
+Checked with a live Gemini key: 56 of 56 fields read correctly on the 7 sample bills, which are clean
+computer-drawn images.
+
+Not yet verified: reading real shop bills, a real downloaded GSTR-2B file, and a deployed server on a
+WhatsApp number.
+
+Not built: e-way bills, sales register, CA dashboard, Hindi voice, live GSTN access, GSTR-2B
+amendments and credit/debit notes.
+
+## Data and privacy
+
+Bill photos are not stored, only a fingerprint to catch repeats. Photos are sent to Google's Gemini
+API for reading, and the summary text to Google's text-to-speech. Free API tiers may use what you send
+to improve their models, so use a paid key before handling real shop data. Ask the owner's permission
+first and keep `.env` and real bills out of Git.
+
+Setup for the live WhatsApp number is in [Whatsapp/README.md](Whatsapp/README.md).

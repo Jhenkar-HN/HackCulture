@@ -39,6 +39,7 @@ CREATE TABLE IF NOT EXISTS outbox (
 );
 CREATE INDEX IF NOT EXISTS pending_messages ON outbox(source,delivered,id);
 CREATE TABLE IF NOT EXISTS reminder_dispatch (key TEXT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS reminder_optins (business_phone TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS owner_updates (
  id INTEGER PRIMARY KEY, business_phone TEXT NOT NULL, body TEXT NOT NULL
 );

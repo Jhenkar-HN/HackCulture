@@ -1,0 +1,79 @@
+{
+ "01_lakshmi.png": {
+  "supplier_gstin": "29AAAFL1111K1ZM",
+  "supplier_name": "Sri Lakshmi Traders (sample)",
+  "invoice_no": "INV-101",
+  "invoice_date": "2026-10-03",
+  "taxable_value": 10000,
+  "cgst": 900.0,
+  "sgst": 900.0,
+  "igst": 0,
+  "total": 11800.0
+ },
+ "02_ganesh.png": {
+  "supplier_gstin": "29AAAFG2222L1ZJ",
+  "supplier_name": "Ganesh Hardware (sample)",
+  "invoice_no": "INV-7",
+  "invoice_date": "2026-10-06",
+  "taxable_value": 15000,
+  "cgst": 1350.0,
+  "sgst": 1350.0,
+  "igst": 0,
+  "total": 17700.0
+ },
+ "03_maruthi.png": {
+  "supplier_gstin": "29AAAFM3333M1Z5",
+  "supplier_name": "Maruthi Agencies (sample)",
+  "invoice_no": "KA/0045",
+  "invoice_date": "2026-10-09",
+  "taxable_value": 8000,
+  "cgst": 720.0,
+  "sgst": 720.0,
+  "igst": 0,
+  "total": 9440.0
+ },
+ "04_nandi.png": {
+  "supplier_gstin": "29AAAFN4444N1ZW",
+  "supplier_name": "Nandi Distributors (sample)",
+  "invoice_no": "B-2231",
+  "invoice_date": "2026-10-12",
+  "taxable_value": 20000,
+  "cgst": 1800.0,
+  "sgst": 1800.0,
+  "igst": 0,
+  "total": 23600.0
+ },
+ "05_lakshmi.png": {
+  "supplier_gstin": "29AAAFL1111K1ZM",
+  "supplier_name": "Sri Lakshmi Traders (sample)",
+  "invoice_no": "512",
+  "invoice_date": "2026-10-15",
+  "taxable_value": 4000,
+  "cgst": 360.0,
+  "sgst": 360.0,
+  "igst": 0,
+  "total": 4720.0
+ },
+ "06_kaveri.png": {
+  "supplier_gstin": "29AAAFK5555P1ZP",
+  "supplier_name": "Kaveri Packaging (sample)",
+  "invoice_no": "INV-88",
+  "invoice_date": "2026-10-19",
+  "taxable_value": 2500,
+  "cgst": 225.0,
+  "sgst": 225.0,
+  "igst": 0,
+  "total": 2950.0
+ },
+ "07_lakshmi_again.png": {
+  "supplier_gstin": "29AAAFL1111K1ZM",
+  "supplier_name": "Sri Lakshmi Traders (sample)",
+  "invoice_no": "512",
+  "invoice_date": "2026-10-15",
+  "taxable_value": 4000,
+  "cgst": 360.0,
+  "sgst": 360.0,
+  "igst": 0,
+  "total": 4720.0
+ }
+}
