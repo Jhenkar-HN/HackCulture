@@ -133,6 +133,7 @@ class ReadingTest(unittest.TestCase):
         self.assertEqual(fields["low_confidence"], ["total"])
         self.assertIn("does not equal", clean({**self.BILL, "total": 5000})["warnings"][0])
         self.assertEqual(clean({**self.BILL, "is_invoice": False}), {})
+        self.assertEqual(clean({**self.BILL, "is_readable": False}), {})
         self.assertEqual(clean({**self.BILL, "total": None}), {})
         self.assertEqual(clean({**self.BILL, "invoice_date": "03/10/2026"}), {})
 

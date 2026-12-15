@@ -56,6 +56,12 @@ reminders, Kannada summary, webhook security and retries.
 Checked with a live Gemini key: 56 of 56 fields read correctly on the 7 sample bills, which are clean
 computer-drawn images.
 
+Stress test on one sample bill made worse on purpose (constructed, not real photos): mild blur, dark,
+tilted on a table, noisy and heavily compressed copies were read correctly. Strong blur and a non-bill were
+refused with a request for a clearer photo. A wrong GSTIN and an altered total were flagged to the owner.
+The Docker image builds, boots, serves `/health`, keeps its database across a restart and refuses unsigned
+webhooks.
+
 Not yet verified: reading real shop bills, a real downloaded GSTR-2B file, and a deployed server on a
 WhatsApp number.
 
