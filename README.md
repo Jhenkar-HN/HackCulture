@@ -1,5 +1,9 @@
 # GST Saathi
 
+[Prototype presentation](docs/GST-Saathi-Prototype.pdf) and [narrated demo](https://jhenkar-hn.github.io/HackCulture/GST-Saathi-Demo.mp4)
+
+The walkthrough follows one invoice (₹2,700). The video shows seven sample images with two missing invoices (₹4,140). The later match for INV-7 leaves ₹1,440 open in that larger run.
+
 A chat assistant that helps small businesses find purchase invoices missing from GSTR-2B and track input tax credit (ITC) discrepancies.
 Tech4Bharat (GAVS 2026) · Theme 3, Problem Statement 3.1 · Team Notorious
 
