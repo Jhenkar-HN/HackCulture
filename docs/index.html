@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GST Saathi | Interactive prototype</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#081d20;color:#f6fcf8;font:17px/1.5 "Segoe UI",sans-serif}
+main{max-width:1160px;margin:auto;display:grid;grid-template-columns:45% 1fr;align-items:center;gap:5%;padding:4vh 4%;min-height:100dvh}
+small{color:#6de5bc;letter-spacing:2px;font-weight:600;font-size:12px}
+h1{font-size:clamp(44px,6vw,80px);line-height:1.04;margin:20px 0;letter-spacing:-3px}
+p{color:#bccecc;max-width:410px}
+a{color:#79edc3;text-underline-offset:4px}
+aside{display:flex;flex-direction:column;height:min(800px,90dvh);border-radius:24px;overflow:hidden;border:1px solid #42605e;box-shadow:0 25px 65px #0005;background:#11282c}
+header,footer{padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+button{font:inherit;border:none;color:#8ce7ce;cursor:pointer;background:transparent;padding:6px}
+button:focus-visible{outline:3px solid #ffc05a}
+#go{border-radius:14px;background:#64e5b0;color:#062621;font-weight:650;padding:13px;width:100%}
+#log{flex:1;overflow:auto;background:linear-gradient(#081419ec,#081419ec),url(doodles.svg) 0 0/300px;padding:20px}
+.msg{white-space:pre-wrap;border-radius:2px 16px 16px;padding:14px;margin-bottom:14px;background:#23383f;width:fit-content;max-width:94%;overflow-wrap:anywhere;font-size:16px}
+.mine{margin-left:auto;background:#005b4c;border-radius:16px 2px 16px 16px}
+img,audio{display:block;width:100%;border-radius:9px;margin:0 0 10px}
+audio{width:min(300px,65vw);margin:9px 0}
+#context{margin:30px 0 20px;min-height:110px}
+#context b{color:#ffcd88;font-size:20px}
+#context p{margin:6px 0}
+nav{font-size:14px;display:flex;gap:20px;flex-wrap:wrap}
+summary{cursor:pointer;color:#a8e6d4}
+@media(max-width:760px){main{display:flex;flex-direction:column;align-items:stretch;padding:16px;gap:12px}h1{font-size:34px;margin:4px 0;letter-spacing:-1px}section>p,#context{display:none}aside{height:78dvh}header,footer,#log{padding:12px}nav{font-size:13px}}
+</style>
+<main><section><small>TEAM NOTORIOUS / TECH4BHARAT</small>
+<h1>GST Saathi</h1>
+<p>A shop owner has a ₹17,700 bill. October’s GSTR-2B has no matching entry. Follow the ₹2,700 in GST through the next month’s statement.</p>
+<div id="context"></div>
+<nav><a href="https://github.com/Jhenkar-HN/HackCulture">Source code</a><a href="bill.png" target="_blank">Sample invoice</a></nav>
+<p style="font-size:14px">This guided demo replays responses from the Python prototype. It uses sample data only. No supplier receives a message and no return is filed.</p>
+</section><aside><header><b>Guided demo · Sample data</b><button id="restart">Restart</button></header>
+<div id="log" role="log"></div><footer><button id="go" disabled>Loading…</button></footer></aside></main>
+<script>
+const log=document.querySelector('#log'),go=document.querySelector('#go'),context=document.querySelector('#context');
+const actions=['Send sample bill','Yes, save INV-7','Load October GSTR-2B','Show October report','No, missing in IMS','Approve draft only','Load November GSTR-2B','View activity','Start again'];
+const notes=[
+ ['One purchase bill','Send the sample bill from Ganesh Hardware. The public demo uses known invoice values.'],
+ ['Check the amounts','The owner checks the invoice before adding it to the register.'],
+ ['Compare the records','The October statement contains six entries. We have recorded only INV-7.'],
+ ['Run the check','The matching rules compare supplier GSTIN, invoice number, financial year and tax amounts.'],
+ ['Ask before contacting anyone','The Invoice Management System (IMS) may explain a gap. Here the owner has checked IMS and cannot see the invoice.'],
+ ['The owner decides','Read the proposed supplier message. Approving it here records the decision without sending anything.'],
+ ['Check again next month','November’s sample statement includes INV-7. Load it to trigger an automatic recheck.'],
+ ['A matching entry closes the case','A match resolves the discrepancy. The owner and accountant still decide whether to claim credit.'],
+ ['Review the record','The activity log separates owner decisions from automatic checks. Run the complete Python app locally to try other bills.']];
+let step=0,steps;
+function bubble(s,mine=false){const d=document.createElement('div');d.className='msg'+(mine?' mine':'');d.textContent=s;log.append(d);return d}
+function picture(d,src,alt){const i=new Image();i.src=src;i.alt=alt;i.onload=()=>log.scrollTop=log.scrollHeight;d.prepend(i)}
+function audio(src){const d=bubble('Kannada voice note'),a=document.createElement('audio');a.src=src;a.controls=true;d.append(a)}
+function update(){const b=document.createElement('b'),p=document.createElement('p');b.textContent=notes[step][0];p.textContent=notes[step][1];context.replaceChildren(b,p);go.textContent=actions[step];log.scrollTop=log.scrollHeight}
+function reset(){step=0;log.replaceChildren();picture(bubble('Namaskara! Send a sample purchase bill to check it against GSTR-2B.'),'store.svg','GST Saathi shop');audio('welcome.ogg');update()}
+document.querySelector('#restart').onclick=reset;
+go.onclick=()=>{
+ if(step===steps.length)return reset();
+ const d=bubble(actions[step],true);
+ if(!step)picture(d,'bill.png','Sample invoice INV-7');
+ for(const [idx,r] of steps[step].entries()){
+  if(r.audio){audio(r.audio);continue}
+  let s=r.text?.body||r.interactive.body.text;
+  if(step===3&&idx===1){const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Review six statement entries';details.append(summary,s);bubble('').append(details);continue}
+  if(step===5)s='Draft approved. No supplier number is configured. Nothing was sent.';
+  bubble(s.replace('1 invoices.','1 invoice.').replace('Safe (matched)','Matched'));
+ }
+ step++;update();
+};
+fetch('case.json').then(r=>r.json()).then(data=>{steps=data;reset();go.disabled=false}).catch(()=>go.textContent='Reload to retry');
+</script></html>

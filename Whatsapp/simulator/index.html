@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GST Saathi · Chat simulator</title>
+<link rel="stylesheet" href="/ui/style.css">
+<body>
+<main>
+<aside id="library">
+  <header><span class="brand" data-icon="logo"></span><strong>GST Saathi</strong><small class="badge">Simulator</small><button class="mobile" id="close" data-icon="close" aria-label="Close files"></button></header>
+  <section><h2>Demo files</h2><p>Choose a sample to send in chat.</p>
+  <nav id="filters"><button aria-pressed="true">All</button><button>Bills</button><button>GSTR-2B</button></nav></section>
+  <div id="files"></div>
+  <div id="mode"></div>
+</aside>
+<article>
+  <header><button id="drawer" class="mobile" data-icon="folder" aria-label="Demo files"></button><span class="avatar" data-icon="logo"></span>
+    <div class="contact"><strong>GST Saathi</strong><span id="status">Online</span></div>
+    <button id="search" data-icon="search" title="Search messages" aria-label="Search messages"></button>
+    <button id="theme" data-icon="sun" title="Toggle theme" aria-label="Toggle theme"></button>
+    <button id="more" data-icon="more" aria-label="Chat options" title="Chat options"></button>
+    <div class="popup" id="options" hidden><button id="reset">Reset conversation</button></div>
+  </header>
+  <div id="find" hidden><input type="search" placeholder="Search this chat" aria-label="Search this chat"><span></span><button data-icon="close" aria-label="Close search"></button></div>
+  <div id="log" role="log" aria-label="Conversation"></div>
+  <footer>
+    <nav id="shortcuts"><button id="bill"><i data-icon="bill"></i>Send bill</button><button id="statement"><i data-icon="doc"></i>GSTR-2B</button><button id="report"><i data-icon="chart"></i>Report</button><button id="activity"><i data-icon="clock"></i>Activity</button></nav>
+    <div class="popup" id="choices" hidden></div>
+    <form><button type="button" id="attach" data-icon="clip" aria-label="Attach file" title="Attach file"></button>
+      <input type="file" id="file" hidden accept="image/*,.json,.pdf">
+      <input id="text" autocomplete="off" aria-label="Message" placeholder="Type a message" maxlength="500">
+      <button type="button" id="emoji" data-icon="smile" aria-label="Emoji"></button>
+      <button id="send" data-icon="send" aria-label="Send message"></button>
+    </form>
+  </footer>
+</article>
+</main>
+<dialog><h3>Reset conversation?</h3><p>This clears the chat, bills and follow-ups for this local session.</p><form method="dialog"><button>Cancel</button><button value="reset">Reset</button></form></dialog>
+<script src="/ui/chat.js"></script>
+</body></html>

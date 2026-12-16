@@ -1,9 +1,11 @@
 # GST Saathi
 
-A WhatsApp agent that helps micro businesses find and recover lost input tax credit (ITC).
+A chat assistant that helps small businesses find purchase invoices missing from GSTR-2B and track input tax credit (ITC) discrepancies.
 Tech4Bharat (GAVS 2026) · Theme 3, Problem Statement 3.1 · Team Notorious
 
-![Money meter](docs/screenshots/2-money-meter.jpg)
+[Open the guided demo](https://jhenkar-hn.github.io/HackCulture/) or [run the full simulator and private Telegram bot](Whatsapp/README.md).
+The public site replays a synthetic case exported by `Whatsapp/build_walkthrough.py`. It needs no login or API key.
+Telegram worked through owner approval in a private test. Twilio delivered an incoming WhatsApp message. Custom live WhatsApp replies remain unavailable.
 
 The owner sends a photo of a purchase bill and confirms it with one tap. When the month's GSTR-2B
 JSON arrives, GST Saathi shows how much credit is safe, at risk, or needs checking, reads it out in
@@ -32,11 +34,11 @@ python -m venv .venv
 .\.venv\Scripts\python demo.py
 ```
 
-Open http://127.0.0.1:8010, then: send **Bill 01 to 07** and tap Yes on each, send **2B 2026-10**,
+Open http://127.0.0.1:8010, choose the seven sample bills in order and tap Yes on each, send **GSTR-2B 2026-10**,
 type `report 2026-10`, work through a missing bill, send **2B 2026-11**, and type `report 2026-10` again.
 
-Without `GEMINI_API_KEY` the simulator runs in **sample mode**: it recognises only the bundled bills.
-With a key in `Whatsapp/.env`, it reads any bill you attach. The voice note needs internet access.
+The simulator defaults to bundled bills. Optional extraction requires both `DEMO_ENABLE_GEMINI=1` and
+`GEMINI_API_KEY` and may incur charges. Generating report voice notes needs internet access.
 
 ## Checks
 

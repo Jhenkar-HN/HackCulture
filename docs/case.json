@@ -1,0 +1,157 @@
+[
+  [
+    {
+      "type": "interactive",
+      "interactive": {
+        "type": "button",
+        "body": {
+          "text": "Please check bill INV-7 dated 2026-10-06\nSupplier 29AAAFG2222L1ZJ\nTaxable ₹15000, CGST ₹1350, SGST ₹1350, IGST ₹0, total ₹17700. Save these details?"
+        },
+        "action": {
+          "buttons": [
+            {
+              "type": "reply",
+              "reply": {
+                "id": "save.1",
+                "title": "Yes, save · ಹೌದು"
+              }
+            },
+            {
+              "type": "reply",
+              "reply": {
+                "id": "retake.1",
+                "title": "No, retake · ಇಲ್ಲ"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  [
+    {
+      "type": "text",
+      "text": {
+        "body": "Saved. Send report to check your invoices."
+      }
+    }
+  ],
+  [
+    {
+      "type": "text",
+      "text": {
+        "body": "Loaded GSTR-2B for 2026-10 with 6 invoices. Type report 2026-10."
+      }
+    }
+  ],
+  [
+    {
+      "type": "text",
+      "text": {
+        "body": "2026-10 • Safe (matched): ₹0.00\nAt risk: ₹2700.00\nNeeds checking: ₹7920.00\nnot in books: 6, missing in 2b: 1"
+      }
+    },
+    {
+      "type": "text",
+      "text": {
+        "body": "Bill INV-101 (29AAAFL1111K1ZM) is in GSTR-2B with ₹1800.00 tax, but you have not sent it. Please send its photo.\nBill 512 (29AAAFL1111K1ZM) is in GSTR-2B with ₹720.00 tax, but you have not sent it. Please send its photo.\nBill B-2231 (29AAAFN4444N1ZW) is in GSTR-2B with ₹3240.00 tax, but you have not sent it. Please send its photo.\nBill INV-88 (29AAAFK5555P1ZP) is in GSTR-2B with ₹450.00 tax, but you have not sent it. Please send its photo.\nBill HE-309 (29AAAFH6666Q1ZK) is in GSTR-2B with ₹1080.00 tax, but you have not sent it. Please send its photo.\nBill TP/77 (29AAAFT7777R1Z0) is in GSTR-2B with ₹630.00 tax, but you have not sent it. Please send its photo."
+      }
+    },
+    {
+      "type": "interactive",
+      "interactive": {
+        "type": "button",
+        "body": {
+          "text": "Bill INV-7 is missing from GSTR-2B. Can you or your CA see it in IMS?"
+        },
+        "action": {
+          "buttons": [
+            {
+              "type": "reply",
+              "reply": {
+                "id": "ims_yes.1",
+                "title": "Yes · ಹೌದು"
+              }
+            },
+            {
+              "type": "reply",
+              "reply": {
+                "id": "ims_no.1",
+                "title": "No · ಇಲ್ಲ"
+              }
+            },
+            {
+              "type": "reply",
+              "reply": {
+                "id": "unsure.1",
+                "title": "Not sure"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "audio": "summary.ogg"
+    }
+  ],
+  [
+    {
+      "type": "interactive",
+      "interactive": {
+        "type": "button",
+        "body": {
+          "text": "Proposed supplier message:\nHello, could you check the filing and buyer GSTIN for invoice INV-7 dated 2026-10-06? We could not find it in our GSTR-2B. Thank you."
+        },
+        "action": {
+          "buttons": [
+            {
+              "type": "reply",
+              "reply": {
+                "id": "approve.1",
+                "title": "Approve"
+              }
+            },
+            {
+              "type": "reply",
+              "reply": {
+                "id": "skip.1",
+                "title": "Skip"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  [
+    {
+      "type": "text",
+      "text": {
+        "body": "Set the supplier number with: supplier 29AAAFG2222L1ZJ 91XXXXXXXXXX monthly\nUse quarterly or unknown if appropriate. Then request the report again."
+      }
+    }
+  ],
+  [
+    {
+      "type": "text",
+      "text": {
+        "body": "Loaded GSTR-2B for 2026-11 with 1 invoices. Type report 2026-11."
+      }
+    },
+    {
+      "type": "text",
+      "text": {
+        "body": "Bill INV-7: resolved."
+      }
+    }
+  ],
+  [
+    {
+      "type": "text",
+      "text": {
+        "body": "INV-7 • found missing, asked about IMS\nINV-7 • message drafted\nINV-7 • owner approved\nINV-7 • checked 1 newer statement(s)\nINV-7 • resolved"
+      }
+    }
+  ]
+]

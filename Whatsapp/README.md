@@ -2,6 +2,33 @@
 
 Jhenkar’s prototype service receives Meta webhooks, confirms purchase bills with the owner, delivers reconciliation reports and Kannada voice summaries, and records each supplier follow-up. It uses FastAPI, a SQLAlchemy-managed SQLite database, and one background worker. The offline tests exercise the same webhook and router as the live service.
 
+## Local chat simulator
+
+From this folder, install requirements and run `python demo.py`. Open [GST Saathi](http://127.0.0.1:8010).
+Choose **Try a sample bill**, confirm the amount, then choose **GSTR-2B → Send GSTR-2B 2026-10 → Report**.
+Try the IMS actions and load November to recheck missing bills. On phones the folder button opens the demo files.
+Use the three-dot menu to reset all demo data. The temporary register is shared by tabs on this computer.
+Chat history stays in the current tab across refreshes, subject to browser storage limits. Restarting clears the register.
+
+The simulator defaults to known sample values even with a Gemini key installed. Only set
+`DEMO_ENABLE_GEMINI=1` with a key if you deliberately want external extraction and accept possible API charges.
+The Kannada greeting is bundled. Report voice synthesis uses gTTS online and sends summary text to Google.
+If unavailable, the report falls back to text. Use synthetic data. Supplier links open an external chat for manual sending.
+The simulator does not send WhatsApp messages or schedule notifications.
+
+## Private Telegram demo
+
+Create a bot with [BotFather](https://t.me/BotFather) using `/newbot`. Save `TELEGRAM_BOT_TOKEN` only
+in the ignored local `.env`. Run `python telegram_bot.py` from this folder and open the private link it prints.
+Tap **Start** to pair the first private chat. Keep the link private until paired. Other chats and groups are ignored.
+Keep one process running with internet access. No public tunnel, Meta setup or paid broadcast option is needed.
+Stopping the process clears its temporary register. Each start creates a new pairing link. Telegram retains its own chat history.
+
+Try `/bill2`, confirm, then `/oct`, `/report`, `/nov` and `/activity`. Use `/voice` for the Kannada greeting.
+Use `/bill1` through `/bill7` or attach original sample PNGs as files to preserve their exact bytes.
+Sample GSTR-2B JSON files are supported up to 8 MB. The bot always uses sample mode, independent of the browser setting.
+Telegram and the browser use separate registers. The same online voice synthesis and sample-data guidance applies.
+
 ## Run the local checks
 
 From the Whatsapp folder in PowerShell, using Python 3.12:
@@ -63,3 +90,14 @@ Deploy the included Dockerfile as one always-on instance. Set the environment va
 Webhook signatures are checked before intake. Accepted messages and outgoing replies are stored durably. Replayed webhook IDs do not repeat business actions. Failed sends retry with backoff. An interrupted connection after Meta accepts a send can produce a duplicate reply. Logs report the queue and retry count without including bill contents. Upload real shop data only with permission.
 
 [Meta WhatsApp Cloud API collection](https://www.postman.com/meta/whatsapp-business-platform/documentation/wlk6lh4/whatsapp-cloud-api)
+
+## Twilio Limited trial (inbound only)
+
+Run from Whatsapp with the requirements installed.
+
+1. Run `python -m uvicorn app.twilio_sandbox:create_app --factory --host 127.0.0.1 --port 8001 --no-access-log`.
+2. In another terminal run `cloudflared tunnel --url http://127.0.0.1:8001`. Check the public /health endpoint.
+3. Fill in the Twilio section in the ignored .env. Use the exact public HTTPS URL ending in /twilio/whatsapp. Use whatsapp:+ followed by country code and number for both phone fields.
+4. In Try out WhatsApp, select Receive a message, Custom, HTTP POST and save that same URL. Update both copies whenever the tunnel changes. Keep both processes running during tests.
+
+Incoming text from the configured tester produces a local preview in data/twilio-sandbox.sqlite3 (receipts table). Media is counted as a receipt only. No outbound API, reminder worker, or TwiML reply runs here. Avoid real customer data on this temporary tunnel. Trial usage limits apply.

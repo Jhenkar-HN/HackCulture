@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 248">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#8ed9cc"/><stop offset="1" stop-color="#ffedb5"/></linearGradient>
+ <pattern id="stripes" width="56" height="80" patternUnits="userSpaceOnUse"><rect width="56" height="80" fill="#fff3d9"/><rect width="28" height="80" fill="#f47848"/></pattern>
+ <g id="tree"><path fill="#328e76" d="M-38 0Q-70-35-39-52Q-34-103-8-93Q21-126 29-59Q75-25 31 0Z"/><path fill="none" stroke="#18584e" stroke-width="5" d="M0 19V-69M0-13L20-39M0-34L-19-54"/></g>
+ <g id="fruit"><circle r="10" fill="#ffbc4c"/><circle cx="19" r="10" fill="#ffdc61"/><circle cx="10" cy="-14" r="10" fill="#f89733"/><circle cx="30" cy="-12" r="10" fill="#ffbc4c"/></g>
+ <g id="crate"><use href="#fruit"/><use href="#fruit" x="37"/><rect x="-12" width="90" height="32" rx="3" fill="#b46236"/><path stroke="#ec9d5d" stroke-width="9" d="M-12 7H78M-12 21H78"/></g>
+ <g id="bag"><path d="M0 0L-5-62H50L56 0Z" fill="#ffe6ae"/><path d="M-5-62H50L42-46H0Z" fill="#e8ab60"/><path d="M9-58Q16-102 35-58" stroke="#865234" stroke-width="4" fill="none"/><circle cx="25" cy="-25" r="13" fill="#50aa82"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0H720V248H0Z"/>
+<circle cx="134" cy="75" r="49" fill="#fff3b9"/>
+<path d="M-5 94q19-28 37-19q18-53 58-12q26-1 36 31M528 66q16-22 38-16q28-57 68-11q29-4 50 27" fill="#fff9dd" opacity=".87"/>
+<path d="M0 185V126h56v-16h24v31h38v-18h49v30h40v60h281v-71h71v-39h34v16h60v-21h67v150H0" fill="#77bba1"/>
+<path d="M0 215Q150 170 299 212Q590 166 720 188V248H0" fill="#43967b"/>
+<use href="#tree" transform="translate(103 211) scale(1.22)"/><use href="#tree" transform="translate(639 196) scale(1.4)"/>
+<path d="M0 229H720V248H0" fill="#227468"/>
+<rect x="192" y="77" width="336" height="154" fill="#f1a756"/>
+<rect x="213" y="93" width="294" height="139" fill="#194e49"/>
+<path d="M225 150H492M225 185H492" stroke="#9d633a" stroke-width="8"/>
+<g fill="#f4c974"><path d="M236 147v-29h19v29m14 0v-22h28v22m11 0v-30h22v30m82 0v-29h16v29m12 0v-24h27v24"/><path fill="#92c984" d="M242 181v-22h30v22m7 0v-16h38v16m89 0v-24h32v24m6 0v-25h40v25"/></g>
+<rect x="183" y="20" width="354" height="61" rx="9" fill="#155950" stroke="#fff0bd" stroke-width="5"/>
+<text x="360" y="58" font-family="Arial,sans-serif" font-size="32" font-weight="bold" letter-spacing="4" text-anchor="middle" fill="#fff4d3">GST SAATHI</text>
+<path d="M192 72H528L556 105H164Z" fill="url(#stripes)"/>
+<path d="M164 104H556V115H164Z" fill="url(#stripes)"/>
+<path d="M164 115H556" stroke="#743c24" opacity=".3" stroke-width="7"/>
+<path d="M322 205q1-44 39-44q40 0 43 44" fill="#32bb98"/>
+<path d="M348 154v15q13 18 25 0v-15" fill="#b56942"/>
+<ellipse cx="361" cy="141" rx="23" ry="26" fill="#e99b64"/>
+<path d="M338 145q-17-42 20-38q36-6 26 36l-8-19q-13 10-31 4Z" fill="#222f32"/>
+<path d="M350 150q11-8 22 0l-10-1Z" fill="#292c29"/><path d="M355 154q6 5 12 0" fill="none" stroke="#753829" stroke-width="2"/>
+<circle cx="351" cy="139" r="2"/><circle cx="370" cy="139" r="2"/>
+<rect x="210" y="196" width="300" height="36" fill="#cf693b"/><rect x="202" y="191" width="316" height="10" rx="4" fill="#ffdd97"/>
+<use href="#crate" x="236" y="182"/><use href="#crate" x="163" y="205"/><use href="#bag" x="435" y="192"/><use href="#crate" x="500" y="205"/>
+<use href="#tree" transform="translate(10 226) scale(1.5)"/><use href="#tree" transform="translate(717 245) scale(1.2)"/>
+<path d="M87 38l9 5l9-7m14-10l7 4l8-5m443 58l9 4l8-6" fill="none" stroke="#347269" stroke-width="3" stroke-linecap="round"/>
+</svg>
